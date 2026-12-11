@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_sessions: {
+        Row: {
+          expires_at: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          token_hash: string
+        }
+        Update: {
+          expires_at?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
+      admin_templates: {
+        Row: {
+          category: string
+          created_at: string
+          html: string
+          id: string
+          premium: boolean
+          published: boolean
+          slug: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          html?: string
+          id?: string
+          premium?: boolean
+          published?: boolean
+          slug: string
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          html?: string
+          id?: string
+          premium?: boolean
+          published?: boolean
+          slug?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      media_library: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          title: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
       message_replies: {
         Row: {
           content: string
@@ -87,6 +162,47 @@ export type Database = {
           template_id?: string
           wallpaper?: string
           whatsapp?: string
+        }
+        Relationships: []
+      }
+      template_settings: {
+        Row: {
+          premium: boolean
+          template_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          premium?: boolean
+          template_id: string
+        }
+        Update: {
+          premium?: boolean
+          template_id?: string
+        }
+        Relationships: []
+      }
+      vouchers: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string
+          id: string
+          percent: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          percent: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          percent?: number
         }
         Relationships: []
       }

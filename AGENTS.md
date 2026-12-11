@@ -44,3 +44,7 @@ use the editor.
 - Bind history to a server-issued HttpOnly device cookie, store only its SHA-256 hash on message rows, and filter every history read by that hash to avoid exposing replies.
 - Use private message-photo storage and scoped server uploads with validated size/type; return expiring photo URLs only for the selected shared message.
 - Personalize legacy templates through explicit message selectors and an opaque-origin iframe, leaving source runtimes and attribution intact to avoid collisions and visitor HTML execution.
+
+## Admin dashboard
+- Admin auth uses ADMIN_EMAIL/ADMIN_PIN secrets plus a hashed HttpOnly session row in admin_sessions; admin tables have RLS with no policies and are only touched by server functions after requireAdmin.
+- Admin template files live in the private admin-files bucket and are served via /api/public/f/* with a CSP sandbox header so uploaded HTML runs in an opaque origin.

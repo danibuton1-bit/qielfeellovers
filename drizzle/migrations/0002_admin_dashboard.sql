@@ -1,0 +1,10 @@
+create table public.admin_templates (id uuid primary key default gen_random_uuid(), slug text not null unique, title text not null, category text not null default 'Lainnya', html text not null default '', premium boolean not null default false, published boolean not null default true, created_at timestamptz not null default now());
+create table public.media_library (id uuid primary key default gen_random_uuid(), kind text not null check (kind in ('wallpaper','music')), title text not null, url text not null, created_at timestamptz not null default now());
+create table public.vouchers (id uuid primary key default gen_random_uuid(), code text not null unique, percent int not null check (percent between 1 and 100), expires_at timestamptz not null, created_at timestamptz not null default now());
+create table public.admin_sessions (token_hash text primary key, expires_at timestamptz not null);
+create table public.template_settings (template_id text primary key, premium boolean not null default false);
+alter table public.admin_templates enable row level security;
+alter table public.media_library enable row level security;
+alter table public.vouchers enable row level security;
+alter table public.admin_sessions enable row level security;
+alter table public.template_settings enable row level security;

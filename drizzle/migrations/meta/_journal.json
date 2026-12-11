@@ -15,6 +15,13 @@
       "when": 1796998734893,
       "tag": "0001_private_message_photo_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796999590542,
+      "tag": "0002_admin_dashboard",
+      "breakpoints": true
     }
   ]
 }

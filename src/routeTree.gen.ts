@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as RiwayatRouteImport } from './routes/riwayat'
 import { Route as BuatTemplateSlugRouteImport } from './routes/buat.$templateSlug'
 import { Route as PIdRouteImport } from './routes/p.$id'
+import { Route as ApiPublicFSplatRouteImport } from './routes/api/public/f.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const SplatRoute = SplatRouteImport.update({
   id: '/$',
   path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RiwayatRoute = RiwayatRouteImport.update({
@@ -40,43 +47,78 @@ const PIdRoute = PIdRouteImport.update({
   path: '/p/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFSplatRoute = ApiPublicFSplatRouteImport.update({
+  id: '/api/public/f/$',
+  path: '/api/public/f/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/admin': typeof AdminRoute
   '/riwayat': typeof RiwayatRoute
   '/buat/$templateSlug': typeof BuatTemplateSlugRoute
   '/p/$id': typeof PIdRoute
+  '/api/public/f/$': typeof ApiPublicFSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/admin': typeof AdminRoute
   '/riwayat': typeof RiwayatRoute
   '/buat/$templateSlug': typeof BuatTemplateSlugRoute
   '/p/$id': typeof PIdRoute
+  '/api/public/f/$': typeof ApiPublicFSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/admin': typeof AdminRoute
   '/riwayat': typeof RiwayatRoute
   '/buat/$templateSlug': typeof BuatTemplateSlugRoute
   '/p/$id': typeof PIdRoute
+  '/api/public/f/$': typeof ApiPublicFSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/riwayat' | '/buat/$templateSlug' | '/p/$id'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/riwayat'
+    | '/buat/$templateSlug'
+    | '/p/$id'
+    | '/api/public/f/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/riwayat' | '/buat/$templateSlug' | '/p/$id'
-  id: '__root__' | '/' | '/$' | '/riwayat' | '/buat/$templateSlug' | '/p/$id'
+  to:
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/riwayat'
+    | '/buat/$templateSlug'
+    | '/p/$id'
+    | '/api/public/f/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/riwayat'
+    | '/buat/$templateSlug'
+    | '/p/$id'
+    | '/api/public/f/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  AdminRoute: typeof AdminRoute
   RiwayatRoute: typeof RiwayatRoute
   BuatTemplateSlugRoute: typeof BuatTemplateSlugRoute
   PIdRoute: typeof PIdRoute
+  ApiPublicFSplatRoute: typeof ApiPublicFSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -93,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/$'
       fullPath: '/$'
       preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/riwayat': {
@@ -116,15 +165,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/f/$': {
+      id: '/api/public/f/$'
+      path: '/api/public/f/$'
+      fullPath: '/api/public/f/$'
+      preLoaderRoute: typeof ApiPublicFSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  AdminRoute: AdminRoute,
   RiwayatRoute: RiwayatRoute,
   BuatTemplateSlugRoute: BuatTemplateSlugRoute,
   PIdRoute: PIdRoute,
+  ApiPublicFSplatRoute: ApiPublicFSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
