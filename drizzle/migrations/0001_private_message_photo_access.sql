@@ -1,0 +1,1 @@
+CREATE POLICY "Application manages message photos" ON storage.objects FOR ALL TO service_role USING (bucket_id = 'message-photos') WITH CHECK (bucket_id = 'message-photos');

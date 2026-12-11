@@ -38,3 +38,9 @@ use the editor.
 - Keep catalog search and category in validated URL search parameters so shared links preserve the selected view.
 
 - Load each legacy template runtime once, after its dependencies; preserve inline initialization rather than importing another template runtime, because their global declarations collide.
+
+## Personal messages
+- Keep personal message and reply rows behind server functions with no browser table access; public message IDs are unguessable sharing capabilities, not history credentials.
+- Bind history to a server-issued HttpOnly device cookie, store only its SHA-256 hash on message rows, and filter every history read by that hash to avoid exposing replies.
+- Use private message-photo storage and scoped server uploads with validated size/type; return expiring photo URLs only for the selected shared message.
+- Personalize legacy templates through explicit message selectors and an opaque-origin iframe, leaving source runtimes and attribution intact to avoid collisions and visitor HTML execution.
