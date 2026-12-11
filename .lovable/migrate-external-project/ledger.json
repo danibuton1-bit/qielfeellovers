@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "644 static source files",
+    "outcome": "Preserve HTML, CSS, and JavaScript; adapt home page to TanStack",
+    "status": "imported",
+    "next_action": ""
+  },
+  {
+    "capability": "schema",
+    "source": "No database calls or schema detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "records",
+    "source": "No application records detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "auth identities",
+    "source": "No sign-in implementation detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "authorization",
+    "source": "Public static pages",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "523 repository media files",
+    "outcome": "CDN assets",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "external providers",
+    "source": "jsDelivr, unpkg, Google Fonts, Font Awesome, external image hosts, WhatsApp links",
+    "outcome": "Preserved; replaced unavailable Font Awesome kit with public Font Awesome stylesheet",
+    "status": "partially_verified",
+    "next_action": "Other external links, WhatsApp destinations, and all provider-dependent interactions have not been exercised"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "Static pages and asset paths",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "callbacks",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "webhooks",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "schedules",
+    "source": "Browser animation timers only",
+    "outcome": "preserve",
+    "status": "imported",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": "No required environment variables detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "cutover",
+    "source": "Home redirects to https://s.id/apabedanya; other pages include outbound redirects",
+    "outcome": "Home remains open without redirect per user choice; other outbound source redirects preserved",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "verification",
+    "source": "Original home and representative interactive pages",
+    "outcome": "Build OK; 5 tests pass; desktop and mobile home verified; love-message opening verified; all 44 copied HTML pages return 200",
+    "status": "partially_verified",
+    "next_action": "Full interaction coverage and published-site verification are not part of the completed preview checks"
+  }
+]
