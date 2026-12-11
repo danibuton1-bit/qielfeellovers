@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ArrowDown, ArrowRight, BookOpen, Check, ChevronRight, Eye, Heart, Menu, MessageCircle, Music2, Search, Sparkles, X } from "lucide-react";
-import logo from "../assets/qielfeel/qielfeel-logo.jpg.asset.json";
+import logo from "../assets/qielfeel/qielfeel-official-logo.jpg.asset.json";
 import { filterTemplates, templates, categories } from "../lib/template-catalog";
 
 export const Route = createFileRoute("/")({

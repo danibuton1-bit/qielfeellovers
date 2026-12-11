@@ -82,7 +82,7 @@ p{opacity:0;color:var(--warna-teks);font-size:15px;font-weight:700;line-height:1
 </style>
 <body>
 
-	<audio src="/__l5e/assets-v1/6fd84b7d-9da4-4521-84f9-6e800b226fdd/kokamu.mp3" id="linkmp3" class="sembunyi"></audio>
+	<audio src="/__l5e/assets-v1/b816611b-2dab-4ffc-ba07-3f804b9272bc/kokamu.mp3" id="linkmp3" class="sembunyi"></audio>
 
    <div id="bgbelakang">
      <!-- Wallpaper --><img src="" id="wallpaper"/>
@@ -95,7 +95,7 @@ p{opacity:0;color:var(--warna-teks);font-size:15px;font-weight:700;line-height:1
    <div id='Content'>
    	
    <p id="ket">Klik di bawah ya <3</p>
-   <div><div id="loveIn" class="awalan">
+   <div><div id="loveIn" role="button" tabindex="0" aria-label="Mulai pesan" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" class="awalan">
      <svg class='line' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g transform='translate(2.000000, 2.000000)'><path d='M9.27542857,0.714285714 C14.0030476,0.714285714 17.836381,4.54666667 17.836381,9.2752381 C17.836381,14.0038095 14.0030476,17.8361905 9.27542857,17.8361905 C4.54685714,17.8361905 0.71447619,14.0038095 0.71447619,9.2752381 C0.71447619,4.54666667 4.54685714,0.714285714 9.27542857,0.714285714 Z'></path><path d='M17.8989524,16.487619 C18.678,16.487619 19.3094286,17.12 19.3094286,17.8980952 C19.3094286,18.6780952 18.678,19.3095238 17.8989524,19.3095238 C17.1199048,19.3095238 16.4875238,18.6780952 16.4875238,17.8980952 C16.4875238,17.12 17.1199048,16.487619 17.8989524,16.487619 Z'></path></g></svg>
      <label>S.id/kokamu</label>
    </div></div>
@@ -117,16 +117,16 @@ p{opacity:0;color:var(--warna-teks);font-size:15px;font-weight:700;line-height:1
   function showDiv() {pergantian();setTimeout(kpemb,100);document.getElementById('Content').style = "opacity:1;margin-top:10vh;animation:kont 5s infinite;";document.querySelector("body").style.animation = "none 8s ease infinite";} function kpemb() {bq.style = "opacity:1;visibility:visible;margin-top:5px";}
 
   function loadfoto(){
-    wallpaper.src = "/__l5e/assets-v1/7bca31e2-c778-4d2f-839c-5ac9977be70c/senjamobil.webp";
+    wallpaper.src = "/__l5e/assets-v1/3252a3eb-235a-41c7-bc2f-fea2e8c12515/senjamobil.webp";
     
-    gambar1 = "/__l5e/assets-v1/5134a9d1-5dcf-4b28-b8ae-92fb4debe326/pusn.gif";
-    gambar2 = "/__l5e/assets-v1/24e9ad9a-861a-4204-b7b1-459c44a10719/pandateriak.gif";
-    gambar3 = "/__l5e/assets-v1/00dddc36-9d6e-40bc-a047-7edbb9f35407/mikir.gif";
-    gambar4 = "/__l5e/assets-v1/b4fc690f-d363-497e-a64a-ab52bd0ddb73/ywdh.gif";
-    //gambar5 = "/__l5e/assets-v1/8027bc2b-33e7-44ef-819f-e17ae2d198c4/weee.gif";
+    gambar1 = "/__l5e/assets-v1/ba9c1656-49f0-4c9e-aa55-457377ba15dc/pusn.gif";
+    gambar2 = "/__l5e/assets-v1/a9f3e5f5-ebcf-47ee-9f4d-71fcff5b7996/pandateriak.gif";
+    gambar3 = "/__l5e/assets-v1/40bca632-ab5d-4e77-9bf2-d3b0cc8731ed/mikir.gif";
+    gambar4 = "/__l5e/assets-v1/6c2b9423-1d3c-4a48-b5bf-20b31474f129/ywdh.gif";
+    //gambar5 = "/__l5e/assets-v1/142378b9-0b67-4448-8630-1ad186d6996d/weee.gif";
     
-    //gambar6 = "/__l5e/assets-v1/a1d51611-1208-434e-8661-ccb4127b8c9e/gigitin.gif";
-    //gambar7 = "/__l5e/assets-v1/0c84816f-c015-4fd9-90d9-18bc962f0b76/mmm.gif";
+    //gambar6 = "/__l5e/assets-v1/805f9c70-6a42-4015-8433-63bc6e38b1ee/gigitin.gif";
+    //gambar7 = "/__l5e/assets-v1/be21022f-76d8-423a-97ad-e5cf1e96ba23/mmm.gif";
 
     fotosatu.src = gambar1;
     fotodua.src = gambar2;

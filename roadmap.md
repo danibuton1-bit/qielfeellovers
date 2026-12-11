@@ -1,7 +1,8 @@
-# Qielfeel lovers
+# Tahap 1 · Qielfeel lovers
 
-- [ ] Ganti beranda dengan katalog, logo pengguna, dan pencarian/filter template.
-- [ ] Bersihkan navigasi pemilik lama; hubungkan demo ke isi template yang tersedia, tandai halaman pengalihan tanpa isi.
-- [ ] Uji katalog desktop/ponsel, pencarian, demo, dan pembersihan pengalihan.
+- [x] Pasang logo resmi kiriman pengguna dan ikon tab.
+- [x] Pulihkan 523 media asli ke aset proyek ini dan perbarui tautan template.
+- [x] Perbaiki interaksi template dan bersihkan pengalihan pemilik lama.
+- [x] Uji katalog desktop/ponsel, logo, dan demo template.
 
-Tahap lanjutan (belum aktif): kustomisasi dan tautan hasil, login/dashboard admin, pembayaran dan iklan. Akun pembayaran/iklan milik pengguna belum diberikan.
+Tahap berikutnya menunggu persetujuan terpisah: fitur Buat, dashboard admin, unggah HTML/ZIP, voucher dan pembayaran.

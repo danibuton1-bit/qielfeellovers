@@ -10,16 +10,16 @@ function showDiv() {
         }
 
         function loadfoto() {
-            wallpaper.src = "/__l5e/assets-v1/1f2f6640-d086-4996-93df-de6b9bb1c43c/carview.webp";
+            wallpaper.src = "/__l5e/assets-v1/0316b45d-3cbe-4d12-acd2-ba426f2efa28/carview.webp";
 
-            gambar1 = "/__l5e/assets-v1/b4fc690f-d363-497e-a64a-ab52bd0ddb73/ywdh.gif";
-            gambar2 = "/__l5e/assets-v1/5134a9d1-5dcf-4b28-b8ae-92fb4debe326/pusn.gif";
-            gambar3 = "/__l5e/assets-v1/973612ff-dd2d-478a-a632-9d1a9dab0f94/mndkat.gif";
-            gambar4 = "/__l5e/assets-v1/7f4fbdc5-f15f-42d9-85c5-a3fcf2df5a34/pandangambek.gif";
-            gambar5 = "/__l5e/assets-v1/8027bc2b-33e7-44ef-819f-e17ae2d198c4/weee.gif";
+            gambar1 = "/__l5e/assets-v1/6c2b9423-1d3c-4a48-b5bf-20b31474f129/ywdh.gif";
+            gambar2 = "/__l5e/assets-v1/ba9c1656-49f0-4c9e-aa55-457377ba15dc/pusn.gif";
+            gambar3 = "/__l5e/assets-v1/ca6ea1f1-bbcd-4165-b371-a9c5d72553fe/mndkat.gif";
+            gambar4 = "/__l5e/assets-v1/de190ef4-fee2-4fd6-bb20-fc04ef64d42b/pandangambek.gif";
+            gambar5 = "/__l5e/assets-v1/142378b9-0b67-4448-8630-1ad186d6996d/weee.gif";
 
-            //gambar6 = "/__l5e/assets-v1/a1d51611-1208-434e-8661-ccb4127b8c9e/gigitin.gif";
-            //gambar7 = "/__l5e/assets-v1/0c84816f-c015-4fd9-90d9-18bc962f0b76/mmm.gif";
+            //gambar6 = "/__l5e/assets-v1/805f9c70-6a42-4015-8433-63bc6e38b1ee/gigitin.gif";
+            //gambar7 = "/__l5e/assets-v1/be21022f-76d8-423a-97ad-e5cf1e96ba23/mmm.gif";
 
             fotosatu.src = gambar1;
             fotodua.src = gambar2;

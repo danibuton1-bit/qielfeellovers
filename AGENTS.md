@@ -36,3 +36,5 @@ use the editor.
 - Catalog template families from template-catalog.json; use real local play pages and explicitly mark redirect-only families unavailable rather than substituting unrelated content.
 - Preserve original source attribution comments for provenance while removing visible owner navigation and watermarks; never retain external dashboard redirects.
 - Keep catalog search and category in validated URL search parameters so shared links preserve the selected view.
+
+- Load each legacy template runtime once, after its dependencies; preserve inline initialization rather than importing another template runtime, because their global declarations collide.
