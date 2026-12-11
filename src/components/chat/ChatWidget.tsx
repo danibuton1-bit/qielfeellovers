@@ -78,7 +78,7 @@ function AiChat({ premium, account, onDone }: { premium: { templateId: string; v
  const [msgs, setMsgs] = useState<Msg[]>([{ role: 'assistant', content: intro }]);
  useEffect(() => { setMsgs([{ role: 'assistant', content: intro }]); }, [intro]);
  const [text, setText] = useState(''); const [percent, setPercent] = useState(0);
- const ask = useMutation({ mutationFn: useServerFn(askAI), onSuccess: r => setMsgs(m => [...m, { role: 'assistant', content: r.reply }]) });
+ const ask = useMutation({ mutationFn: useServerFn(askAI), onSuccess: (r: { reply: string }) => setMsgs(m => [...m, { role: 'assistant', content: r.reply }]) });
  const end = useRef<HTMLDivElement>(null);
  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs, ask.isPending]);
  const send = (content: string) => { const next = [...msgs, { role: 'user' as const, content }]; setMsgs(next); setText(''); ask.mutate({ data: { messages: next.slice(-20), premium: !!premium, voucher: percent } }); };
@@ -100,8 +100,8 @@ function PaymentCard({ premium, account, onVoucher, onSent }: { premium: { templ
  const info = useQuery({ queryKey: ['payment-info'], queryFn: useServerFn(paymentInfo) });
  const [code, setCode] = useState(premium.voucher); const [applied, setApplied] = useState(''); const [method, setMethod] = useState('');
  const [amount, setAmount] = useState(PROMO_PRICE); const [err, setErr] = useState('');
- const check = useMutation({ mutationFn: useServerFn(checkVoucher), onSuccess: r => { setAmount(r.amount); setApplied(code.trim().toUpperCase()); onVoucher(r.percent); setErr(''); }, onError: e => setErr(errText(e)) });
- const pay = useMutation({ mutationFn: useServerFn(submitPayment), onSuccess: r => onSent(r.amount), onError: e => setErr(errText(e)) });
+ const check = useMutation({ mutationFn: useServerFn(checkVoucher), onSuccess: (r: { percent: number; amount: number }) => { setAmount(r.amount); setApplied(code.trim().toUpperCase()); onVoucher(r.percent); setErr(''); }, onError: e => setErr(errText(e)) });
+ const pay = useMutation({ mutationFn: useServerFn(submitPayment), onSuccess: (r: { amount: number }) => onSent(r.amount), onError: e => setErr(errText(e)) });
  useEffect(() => { if (premium.voucher) check.mutate({ data: { code: premium.voucher } }); }, [premium.voucher]); // eslint-disable-line react-hooks/exhaustive-deps
  if (account?.premium) return <div className="c-pay"><b>💎 Akunmu sudah Premium</b><p>Silakan tutup chat dan tekan Buat pada template Premium.</p></div>;
  if (account?.pending && !pay.isSuccess) return <div className="c-pay"><b>⏳ Menunggu konfirmasi admin</b><p>Bukti pembayaranmu sedang diperiksa.</p></div>;

@@ -24,7 +24,7 @@ async function put(db: Awaited<ReturnType<typeof requireAdmin>>, path: string, b
  const { error } = await db.storage.from('admin-files').upload(path, bytes, { upsert: true, contentType: type ?? 'application/octet-stream' }); if (error) throw new Error('Unggah gagal: ' + path);
 }
 const b64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-export const saveAdminTemplate = createServerFn({ method: 'POST' }).inputValidator((d: unknown) => z.object({ id: z.uuid().optional(), slug, title: z.string().trim().min(1).max(80), category: z.string().trim().min(1).max(40), html: z.string().max(2_000_000), thumbnail: z.string().max(300).optional(), premium: z.boolean(), published: z.boolean() }).parse(d)).handler(async ({ data }) => {
+export const saveAdminTemplate = createServerFn({ method: 'POST' }).inputValidator((d: unknown) => z.object({ id: z.uuid().optional(), slug, title: z.string().trim().min(1).max(80), category: z.string().trim().min(1).max(40), html: z.string().max(2_000_000), thumbnail: z.string().max(300).default(''), premium: z.boolean(), published: z.boolean() }).parse(d)).handler(async ({ data }) => {
  const db = await requireAdmin();
  const { id, ...row } = data;
  const q = id ? db.from('admin_templates').update(row).eq('id', id).select('id').single() : db.from('admin_templates').insert(row).select('id').single();

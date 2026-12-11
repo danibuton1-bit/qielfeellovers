@@ -24,9 +24,9 @@ function CreatePage() {
  const allWallpapers = [...wallpapers, ...extras.media.filter(m => m.kind === 'wallpaper').map(m => ({ label: m.title, value: m.url }))];
  const allSongs = [...songs, ...extras.media.filter(m => m.kind === 'music').map(m => ({ label: m.title, value: m.url }))];
  useEffect(() => { const abort = new AbortController(); fetch(template.path,{signal:abort.signal}).then(r=>{if(!r.ok)throw Error();return r.text();}).then(text=>{setHtml(text);setForm(f=>({...f,slides:templateFields(text,templateSlug)}));}).catch(e=>{if(e.name!=='AbortError')setLoadError('Template belum dapat dimuat. Muat ulang halaman.');});return()=>abort.abort(); },[template.path,templateSlug]);
- const save = useMutation({ mutationFn:useServerFn(createMessage), onSuccess: async data => { await query.invalidateQueries({queryKey:['my-messages']}); await navigate({to:'/p/$id',params:{id:data.short_code ?? data.id},search:{created:true}}); } });
- const upload = useMutation({ mutationFn:useServerFn(uploadPhoto), onSuccess:data=>{setPhoto(data.url);setForm(f=>({...f,photo_path:data.path}));} });
- const uploadSong = useMutation({ mutationFn:useServerFn(uploadMusic), onSuccess:data=>{setSong(data.url);setForm(f=>({...f,music_path:data.path}));} });
+ const save = useMutation({ mutationFn:useServerFn(createMessage), onSuccess: async (data: { id: string; short_code: string | null }) => { await query.invalidateQueries({queryKey:['my-messages']}); await navigate({to:'/p/$id',params:{id:data.short_code ?? data.id},search:{created:true}}); } });
+ const upload = useMutation({ mutationFn:useServerFn(uploadPhoto), onSuccess:(data: { path: string; url: string })=>{setPhoto(data.url);setForm(f=>({...f,photo_path:data.path}));} });
+ const uploadSong = useMutation({ mutationFn:useServerFn(uploadMusic), onSuccess:(data: { path: string; url: string })=>{setSong(data.url);setForm(f=>({...f,music_path:data.path}));} });
  function field(key: 'recipient'|'sender'|'wallpaper'|'music'|'whatsapp',value:string){setForm(f=>({...f,[key]:value}));}
  const locked = template.premium && !account.data?.premium;
  return <MessageShell><Link to="/" className="q-back">← Kembali ke katalog</Link><div className="q-editor-heading"><span className="q-eyebrow">SEBUAH CERITA, DENGAN KATA-KATAMU</span><h1>Buat pesan <span>untuknya.</span></h1><p>{template.title} · {template.premium ? '💎 Premium' : 'Gratis · Tanpa login'}</p></div>
