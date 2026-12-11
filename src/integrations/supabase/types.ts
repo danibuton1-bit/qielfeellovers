@@ -39,6 +39,7 @@ export type Database = {
           premium: boolean
           published: boolean
           slug: string
+          thumbnail: string
           title: string
         }
         ComputedFields: never
@@ -50,6 +51,7 @@ export type Database = {
           premium?: boolean
           published?: boolean
           slug: string
+          thumbnail?: string
           title: string
         }
         Update: {
@@ -60,7 +62,39 @@ export type Database = {
           premium?: boolean
           published?: boolean
           slug?: string
+          thumbnail?: string
           title?: string
+        }
+        Relationships: []
+      }
+      chat_messages: {
+        Row: {
+          avatar: string
+          content: string
+          created_at: string
+          id: string
+          image_path: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar?: string
+          content?: string
+          created_at?: string
+          id?: string
+          image_path?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          avatar?: string
+          content?: string
+          created_at?: string
+          id?: string
+          image_path?: string
+          name?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -119,16 +153,83 @@ export type Database = {
           },
         ]
       }
+      payment_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          email: string
+          id: string
+          method: string
+          name: string
+          proof_path: string
+          status: string
+          template_id: string
+          user_id: string
+          voucher_code: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          email?: string
+          id?: string
+          method?: string
+          name?: string
+          proof_path: string
+          status?: string
+          template_id?: string
+          user_id: string
+          voucher_code?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          email?: string
+          id?: string
+          method?: string
+          name?: string
+          proof_path?: string
+          status?: string
+          template_id?: string
+          user_id?: string
+          voucher_code?: string
+        }
+        Relationships: []
+      }
+      payment_settings: {
+        Row: {
+          id: number
+          methods: NonNullable<Json>
+          note: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          methods?: NonNullable<Json>
+          note?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          methods?: NonNullable<Json>
+          note?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       personal_messages: {
         Row: {
           created_at: string
           id: string
           music: string
+          music_path: string
           opened_at: string | null
           owner_hash: string
           photo_path: string
           recipient: string
           sender: string
+          short_code: string | null
           slides: NonNullable<Json>
           template_id: string
           wallpaper: string
@@ -139,11 +240,13 @@ export type Database = {
           created_at?: string
           id?: string
           music?: string
+          music_path?: string
           opened_at?: string | null
           owner_hash: string
           photo_path?: string
           recipient: string
           sender: string
+          short_code?: string | null
           slides: NonNullable<Json>
           template_id: string
           wallpaper?: string
@@ -153,15 +256,36 @@ export type Database = {
           created_at?: string
           id?: string
           music?: string
+          music_path?: string
           opened_at?: string | null
           owner_hash?: string
           photo_path?: string
           recipient?: string
           sender?: string
+          short_code?: string | null
           slides?: NonNullable<Json>
           template_id?: string
           wallpaper?: string
           whatsapp?: string
+        }
+        Relationships: []
+      }
+      premium_users: {
+        Row: {
+          email: string
+          granted_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          email?: string
+          granted_at?: string
+          user_id: string
+        }
+        Update: {
+          email?: string
+          granted_at?: string
+          user_id?: string
         }
         Relationships: []
       }
