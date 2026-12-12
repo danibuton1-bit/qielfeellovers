@@ -2,8 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { adminStatus, adminLogin, adminLogout, adminData, getAdminTemplate, saveAdminTemplate, uploadTemplateFile, deleteAdminTemplate, setTemplatePremium, addMedia, deleteMedia, createVoucher, deleteVoucher } from '@/lib/admin.functions';
+import { adminStatus, adminLogin, adminLogout, adminData, getAdminTemplate, saveAdminTemplate, uploadTemplateFile, deleteAdminTemplate, setTemplatePremium, addMedia, deleteMedia, createVoucher, deleteVoucher, generateTemplateAI } from '@/lib/admin.functions';
 import { templates as builtIn } from '@/lib/template-catalog';
+import { pickMainHtml, pickThumbnail } from '@/lib/template-html';
 
 export const Route = createFileRoute('/admin')({
  head: () => ({ meta: [{ title: 'Dashboard Admin · Qielfeel lovers' }, { name: 'robots', content: 'noindex' }] }),
@@ -48,7 +49,7 @@ function Dashboard() {
  </main>;
 }
 type T = { id: string; slug: string; title: string; category: string; premium: boolean; published: boolean };
-const blank = { slug: '', title: '', category: 'Cinta', html: '<!doctype html>\n<html><body style="font-family:sans-serif;text-align:center;padding:40px">\n<h1 id="teks1">Hai kamu 💌</h1>\n</body></html>', premium: false, published: true };
+const blank = { slug: '', title: '', category: 'Cinta', html: '<!doctype html>\n<html><body style="font-family:sans-serif;text-align:center;padding:40px">\n<h1 id="teks1">Hai kamu 💌</h1>\n</body></html>', premium: false, published: true, thumbnail: '' };
 function Templates({ list, refresh }: { list: T[]; refresh: () => void }) {
  const [form, setForm] = useState<typeof blank & { id?: string }>(blank);
  const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
@@ -56,15 +57,22 @@ function Templates({ list, refresh }: { list: T[]; refresh: () => void }) {
  const set = (k: string, v: unknown) => setForm(f => ({ ...f, [k]: v }));
  async function run(fn: () => Promise<void>) { setBusy(true); setMsg(''); try { await fn(); refresh(); } catch (e) { setMsg(err(e)); } finally { setBusy(false); } }
  const submit = () => run(async () => { const r = await save({ data: form }); setForm(f => ({ ...f, id: r.id })); setMsg('Template tersimpan ✓'); });
+ const ai = useServerFn(generateTemplateAI); const [idea, setIdea] = useState('');
+ const genAI = () => run(async () => { const r = await ai({ data: { prompt: idea } }); setForm(f => ({ ...f, html: r.html, title: f.title || idea.slice(0, 40), slug: f.slug || ('ai-' + Date.now().toString(36)) })); setMsg('Template AI siap ✓ Cek pratinjau lalu tekan Simpan & terbitkan.'); });
  const zip = (file: File) => run(async () => {
-  if (!form.slug || !form.title) throw new Error('Isi judul dan slug dulu sebelum unggah ZIP.');
   const JSZip = (await import('jszip')).default; const z = await JSZip.loadAsync(file);
-  const files = Object.values(z.files).filter(f => !f.dir && !f.name.startsWith('__MACOSX') && !f.name.includes('.git/'));
-  const idx = files.find(f => /(^|\/)index\.html?$/i.test(f.name)); if (!idx) throw new Error('ZIP harus berisi index.html.');
+  const files = Object.values(z.files).filter(f => !f.dir && !f.name.startsWith('__MACOSX') && !f.name.includes('.git/') && !/(^|\/)\.DS_Store$/.test(f.name));
+  const mainName = pickMainHtml(files.map(f => f.name)); const idx = files.find(f => f.name === mainName); if (!idx) throw new Error('ZIP tidak berisi file HTML.');
   const root = idx.name.slice(0, idx.name.lastIndexOf('/') + 1);
+  const base = file.name.replace(/\.zip$/i, '');
+  const title = form.title || base.slice(0, 80);
+  const slugV = form.slug || (base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'tpl') + '-' + Math.random().toString(36).slice(2, 6);
   const html = await idx.async('string');
-  const r = await save({ data: { ...form, html } }); setForm(f => ({ ...f, id: r.id, html }));
-  let n = 0; for (const f of files) { if (!f.name.startsWith(root) || f === idx) continue; const path = f.name.slice(root.length); if (!/^[\w./-]+$/.test(path)) continue; await up({ data: { slug: form.slug, path, bytes: await toB64(await f.async('blob')) } }); n++; setMsg(`Mengunggah ${n} file…`); }
+  const inner = files.filter(f => f.name.startsWith(root) && f !== idx);
+  const thumb = pickThumbnail(inner.map(f => f.name.slice(root.length)), html);
+  const next = { ...form, title, slug: slugV, html, thumbnail: /^https?:/.test(thumb) ? thumb : thumb.replace(/^\.?\//, '') };
+  let n = 0; for (const f of inner) { const path = f.name.slice(root.length); await up({ data: { slug: slugV, path, bytes: await toB64(await f.async('blob')) } }); n++; setMsg(`Mengunggah ${n}/${inner.length} file…`); }
+  const r = await save({ data: next }); setForm({ ...next, id: r.id });
   setMsg(`ZIP terpasang ✓ (${n + 1} file)`);
  });
  return <section className="a-grid">
@@ -74,6 +82,7 @@ function Templates({ list, refresh }: { list: T[]; refresh: () => void }) {
    <div className="a-row"><label>Kategori<input value={form.category} onChange={e => set('category', e.target.value)} /></label>
     <label className="a-check"><input type="checkbox" checked={form.premium} onChange={e => set('premium', e.target.checked)} /> Premium</label>
     <label className="a-check"><input type="checkbox" checked={form.published} onChange={e => set('published', e.target.checked)} /> Tampil di beranda</label></div>
+   <div className="a-ai"><label>✨ Buat template dengan AI<textarea rows={3} value={idea} onChange={e => setIdea(e.target.value)} placeholder="Contoh: template nembak gebetan tema malam bintang, surat terbuka, tombol Nggak yang kabur, hujan hati pink" /></label><button className="a-btn" disabled={busy || idea.trim().length < 5} onClick={genAI}>{busy ? 'Memproses…' : '✨ Buat dengan AI'}</button></div>
    <label>Kode HTML<textarea className="a-code" value={form.html} onChange={e => set('html', e.target.value)} spellCheck={false} /></label>
    <div className="a-row"><button className="a-btn" disabled={busy} onClick={submit}>Simpan & terbitkan</button>
     <label className="a-btn a-ghost">Upload ZIP<input type="file" accept=".zip" hidden onChange={e => { const f = e.target.files?.[0]; if (f) zip(f); e.target.value = ''; }} /></label>
@@ -83,7 +92,7 @@ function Templates({ list, refresh }: { list: T[]; refresh: () => void }) {
   <div className="a-card"><h2>Pratinjau langsung</h2><iframe title="Pratinjau" className="a-preview" sandbox="allow-scripts" srcDoc={form.html} /></div>
   <div className="a-card a-span"><h2>Daftar template ({list.length})</h2>
    {list.map(t => <div key={t.id} className="a-item"><span><b>{t.title}</b> · {t.category} · {t.premium ? '💎 Premium' : 'Free'} · {t.published ? 'Tampil' : 'Disembunyikan'}</span>
-    <span><a href={`/api/public/f/templates/${t.slug}/`} target="_blank" rel="noreferrer">Lihat</a> <button onClick={() => run(async () => { const r = await get({ data: { id: t.id } }); if (r) setForm({ id: r.id, slug: r.slug, title: r.title, category: r.category, html: r.html, premium: r.premium, published: r.published }); })}>Edit</button> <button onClick={() => confirm('Hapus template ini?') && run(async () => { await del({ data: { id: t.id } }); })}>Hapus</button></span></div>)}
+    <span><a href={`/api/public/f/templates/${t.slug}/`} target="_blank" rel="noreferrer">Lihat</a> <button onClick={() => run(async () => { const r = await get({ data: { id: t.id } }); if (r) setForm({ id: r.id, slug: r.slug, title: r.title, category: r.category, html: r.html, premium: r.premium, published: r.published, thumbnail: r.thumbnail ?? '' }); })}>Edit</button> <button onClick={() => confirm('Hapus template ini?') && run(async () => { await del({ data: { id: t.id } }); })}>Hapus</button></span></div>)}
   </div>
  </section>;
 }
@@ -114,16 +123,16 @@ function Media({ list, refresh }: { list: { id: string; kind: string; title: str
 }
 function Vouchers({ list, refresh }: { list: { id: string; code: string; percent: number; expires_at: string }[]; refresh: () => void }) {
  const create = useServerFn(createVoucher); const del = useMutation({ mutationFn: useServerFn(deleteVoucher), onSuccess: refresh });
- const [code, setCode] = useState(''); const [percent, setPercent] = useState(10); const [exp, setExp] = useState(() => new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10));
- const m = useMutation({ mutationFn: () => create({ data: { code, percent, expires_at: exp + 'T23:59:59' } }), onSuccess: () => { setCode(''); refresh(); } });
+ const [percent, setPercent] = useState(10); const [days, setDays] = useState(7);
+ const m = useMutation({ mutationFn: () => create({ data: { percent, days } }), onSuccess: refresh });
  const price = (p: number) => 'Rp ' + Math.max(0, Math.round(20000 * (1 - p / 100))).toLocaleString('id-ID');
  return <section className="a-grid">
   <div className="a-card"><h2>Buat voucher</h2>
-   <label>Kode<input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="CINTA10" /></label>
+   <p className="a-note">Kode voucher dibuat otomatis.</p>
    <div className="a-row">{[5, 10, 99].map(p => <button key={p} className={'a-btn ' + (percent === p ? '' : 'a-ghost')} onClick={() => setPercent(p)}>{p}%</button>)}<label>Lainnya (%)<input type="number" min={1} max={100} value={percent} onChange={e => setPercent(Number(e.target.value))} /></label></div>
-   <label>Berlaku sampai<input type="date" value={exp} onChange={e => setExp(e.target.value)} /></label>
+   <label>Masa berlaku<select value={days} onChange={e => setDays(Number(e.target.value))}>{[1, 7, 30].map(d => <option key={d} value={d}>{d} hari</option>)}</select></label>
    {m.error && <p className="a-err">{err(m.error)}</p>}
-   <button className="a-btn" disabled={m.isPending || !code} onClick={() => m.mutate()}>Buat voucher</button>
+   <button className="a-btn" disabled={m.isPending} onClick={() => m.mutate()}>Buat voucher</button>
   </div>
   <div className="a-card"><h2>Voucher ({list.length})</h2><div className="v-list">
    {list.map(v => { const expired = new Date(v.expires_at) < new Date(); return <div key={v.id} className={'v-card' + (expired ? ' v-exp' : '')}>

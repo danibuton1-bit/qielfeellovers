@@ -16,7 +16,7 @@ export const templateSelectors: Record<string, string> = {
  forkamuaja: '#pesanPertama, #pesanKedua, #pesanKetiga, #pesanKeempat, #pesanKelima, #pesanAkhir',
 };
 export function escapeHtml(value: string) { return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-export function editableNodes(doc: Document, id: string) { return Array.from(doc.querySelectorAll(templateSelectors[id] ?? (id.startsWith('admin-') ? 'h1, h2, h3, p, [data-pesan], #kalimat, #teks1, #teks2, #teks3' : '#kalimat'))).filter(n => n.textContent?.trim()); }
+export function editableNodes(doc: Document, id: string) { return Array.from(doc.querySelectorAll(templateSelectors[id] ?? (id.startsWith('admin-') ? 'h1, h2, h3, h4, p, li, blockquote, [data-pesan], .surat, .pesan, .kalimat, .text, #kalimat, #teks1, #teks2, #teks3' : '#kalimat'))).filter(n => !n.closest('script,style,button,footer') && !(id.startsWith('admin-') && n.querySelector('h1,h2,h3,h4,p,li,blockquote,.surat,.pesan'))).filter(n => n.textContent?.trim()); }
 const variablePattern = /\b(kata\d+|pesan\d+|katangetik\d*|katamuncul|akhirkata\d*|Pertama|Kedua|Ketiga|Keempat|Kelima|Keenam|Pesan|PesanAkhir)\s*=\s*(["'])((?:\\.|(?!\2)[^\\])*?)\2/g;
 function scriptFields(doc: Document) { return Array.from(doc.querySelectorAll('script:not([src])')).flatMap(script => Array.from((script.textContent ?? '').matchAll(variablePattern)).filter(match => match[3]?.trim()).map(match => ({ script, match }))); }
 function plainText(html: string) { const doc = new DOMParser().parseFromString(html.replace(/<br\s*\/?\s*>/gi,'\n'), 'text/html'); return doc.body.textContent?.trim() ?? ''; }

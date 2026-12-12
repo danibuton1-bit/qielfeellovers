@@ -278,3 +278,33 @@
 .v-card strong{font-size:24px;letter-spacing:2px;color:#ffe9a8}.v-card s{opacity:.7}
 .v-card button{position:absolute;top:10px;right:10px;background:#ffffff30;color:#fff;border:0;border-radius:8px;padding:4px 8px;cursor:pointer}
 .v-exp{filter:grayscale(.8);opacity:.7}
+.a-ai{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#f8f0fd;border:1px dashed #c9a2e3}
+/* Chat widget */
+.c-fab{position:fixed;right:20px;bottom:20px;z-index:60;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8b3fc0,#d0569b);box-shadow:0 8px 28px #8b3fc066;cursor:pointer}
+.c-panel{position:fixed;right:16px;bottom:16px;z-index:60;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:#fff;color:#2d1840;border-radius:20px;box-shadow:0 16px 50px #2d184040;overflow:hidden;font-size:14px}
+.c-head{display:flex;align-items:center;gap:6px;padding:10px 12px;background:linear-gradient(135deg,#8b3fc0,#d0569b);color:#fff}
+.c-tabs{display:flex;gap:6px;flex:1}
+.c-tabs button{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:6px 12px;background:#ffffff30;color:#fff;cursor:pointer;font-weight:600}
+.c-tabs button.on{background:#fff;color:#8b3fc0}
+.c-icon{display:inline-grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;flex-shrink:0}
+.c-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fbf6fe}
+.c-note{color:#8a7799;text-align:center;font-size:13px;margin:20px 0}
+.c-msg{display:flex;gap:8px;align-items:flex-start}
+.c-avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:#e9d6f6;color:#6b2c96;font-weight:700;object-fit:cover}
+.c-bubble{background:#fff;border:1px solid #efe3f7;border-radius:4px 14px 14px 14px;padding:8px 10px;min-width:0;max-width:85%;overflow-wrap:anywhere}
+.c-bubble b{font-size:12px;color:#8b3fc0;display:block}.c-bubble p{margin:2px 0}.c-bubble small{font-size:10px;color:#a090ad}
+.c-image{max-width:100%;border-radius:10px;margin-top:4px;display:block}
+.c-ai{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.c-ai p{margin:0}.c-ai.assistant{align-self:flex-start;background:#fff;border:1px solid #efe3f7}
+.c-ai.user{align-self:flex-end;background:linear-gradient(135deg,#8b3fc0,#d0569b);color:#fff}
+.c-compose{display:flex;gap:6px;align-items:center;padding:10px;border-top:1px solid #efe3f7;background:#fff}
+.c-compose input{flex:1;min-width:0;border:1px solid #dccbe8;border-radius:999px;padding:9px 14px;font:inherit;color:#2d1840;background:#fff}
+.c-compose .c-icon{color:#8b3fc0}
+.c-send{width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8b3fc0,#d0569b);cursor:pointer;flex-shrink:0}
+.c-send:disabled{opacity:.6}
+.c-locked{padding:12px;border-top:1px solid #efe3f7;text-align:center;display:grid;gap:8px;background:#fff}.c-locked p{margin:0;font-size:13px}
+.c-err{color:#c0264b;font-size:12px;padding:0 12px 8px;margin:0;background:#fff}
+.c-pay{background:#fff;border:1px solid #e3cdf3;border-radius:14px;padding:12px;display:grid;gap:8px}
+.c-pay input,.c-pay select{border:1px solid #dccbe8;border-radius:10px;padding:8px 10px;font:inherit;min-width:0}
+.c-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.c-price{font-size:18px;font-weight:700;color:#8b3fc0}
+.c-method{background:#f8f0fd;border-radius:10px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}

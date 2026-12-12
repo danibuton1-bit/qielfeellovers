@@ -82,3 +82,18 @@ export const reviewPayment = createServerFn({ method: 'POST' }).inputValidator((
  if (data.approve) await db.from('premium_users').upsert({ user_id: row.user_id, email: row.email });
  return { ok: true };
 });
+
+// AI template generator (Groq): returns a full standalone HTML page for the admin editor.
+export const generateTemplateAI = createServerFn({ method: 'POST' }).inputValidator((d: unknown) => z.object({ prompt: z.string().trim().min(5).max(2000) }).parse(d)).handler(async ({ data }) => {
+ await requireAdmin();
+ const key = process.env['GROQ_API_KEY']; if (!key) throw new Error('Kunci AI belum diatur.');
+ const system = 'Kamu desainer web. Buat SATU file HTML lengkap (<!DOCTYPE html> sampai </html>) berisi CSS dan JavaScript inline, responsif untuk HP, untuk template pesan cinta/ucapan digital berbahasa Indonesia. Animasi manis, tanpa library eksternal kecuali Google Fonts. Taruh semua kata-kata pesan di elemen <h1>, <h2>, <p> atau <div class="surat"> agar bisa diedit. Gunakan <img id="wallpaper"> bila ada foto latar dan <audio> bila ada musik. Balas HANYA kode HTML, tanpa penjelasan dan tanpa ```.';
+ const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'llama-3.3-70b-versatile', temperature: 0.8, max_tokens: 8000, messages: [{ role: 'system', content: system }, { role: 'user', content: data.prompt }] }) });
+ if (!r.ok) { console.error('groq', r.status, await r.text()); throw new Error('AI sedang sibuk. Coba lagi sebentar.'); }
+ const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+ let html = j.choices?.[0]?.message?.content ?? '';
+ html = html.replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/, '').trim();
+ const start = html.search(/<!DOCTYPE|<html/i); if (start > 0) html = html.slice(start);
+ if (!/<html|<body/i.test(html)) throw new Error('AI tidak menghasilkan HTML. Coba ubah idenya.');
+ return { html };
+});
