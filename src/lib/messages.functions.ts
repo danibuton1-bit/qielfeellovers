@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { notFound } from '@tanstack/react-router';
-import { messageSchema, type PersonalMessage } from './personal-messages';
+import { messageSchema, templateOptionsSchema, type PersonalMessage } from './personal-messages';
 import { deviceHash, photoUrl } from './messages.server';
 import { randomCode } from './pricing';
 const idSchema = z.object({ id: z.uuid() });
@@ -9,6 +9,7 @@ const refSchema = z.object({ id: z.string().regex(/^([a-z0-9]{6,12}|[0-9a-f-]{36
 export const createMessage = createServerFn({ method: 'POST' }).inputValidator((d: unknown) => messageSchema.parse(d)).handler(async ({ data }) => {
  const owner = await deviceHash(true);
  if (!owner || (data.photo_path && !data.photo_path.startsWith(owner + '/')) || (data.music_path && !data.music_path.startsWith(owner + '/'))) throw new Error('File bukan milik perangkat ini.');
+ for (const option of Object.values(data.template_options)) { if (option.path && !option.path.startsWith(owner + '/')) throw new Error('File bukan milik perangkat ini.'); }
  const { currentUser, isPremium, templateIsPremium } = await import('./account.server');
  if (await templateIsPremium(data.template_id)) { const u = await currentUser(); if (!u || !(await isPremium(u.id))) throw new Error('Template ini khusus akun Premium.'); }
  const { supabaseAdmin } = await import('../integrations/supabase/client.server');
@@ -22,10 +23,12 @@ export const createMessage = createServerFn({ method: 'POST' }).inputValidator((
 export const readMessage = createServerFn({ method: 'GET' }).inputValidator((d: unknown) => refSchema.parse(d)).handler(async ({ data }) => {
  await deviceHash();
  const { supabaseAdmin } = await import('../integrations/supabase/client.server');
- const { data: row, error } = await supabaseAdmin.from('personal_messages').select('id,short_code,template_id,recipient,sender,slides,wallpaper,photo_path,music,music_path,whatsapp,created_at,opened_at').eq(data.id.length === 36 ? 'id' : 'short_code', data.id).maybeSingle();
+ const { data: row, error } = await supabaseAdmin.from('personal_messages').select('id,short_code,template_id,recipient,sender,slides,wallpaper,photo_path,music,music_path,template_options,whatsapp,created_at,opened_at').eq(data.id.length === 36 ? 'id' : 'short_code', data.id).maybeSingle();
  if (error) throw new Error('Pesan tidak dapat dimuat.');
  if (!row) throw notFound();
- return { ...row, slides: z.array(z.string()).parse(row.slides), photo_url: await photoUrl(row.photo_path), music_url: await photoUrl(row.music_path) } satisfies PersonalMessage;
+ const template_options = templateOptionsSchema.parse(row.template_options ?? {});
+ for (const option of Object.values(template_options)) { if (option.path) option.value = await photoUrl(option.path, /\.(mp4|webm)$/.test(option.path) ? 'message-videos' : 'message-photos'); }
+ return { ...row, template_options, slides: z.array(z.string()).parse(row.slides), photo_url: await photoUrl(row.photo_path), music_url: await photoUrl(row.music_path) } satisfies PersonalMessage;
 });
 export const listMyMessages = createServerFn({ method: 'GET' }).handler(async () => {
  const owner = await deviceHash();
@@ -73,4 +76,18 @@ export const uploadMusic = createServerFn({ method: 'POST' }).inputValidator((d:
  const { error } = await supabaseAdmin.storage.from('message-photos').upload(path, bytes, { contentType: data.mime });
  if (error) throw new Error('Lagu belum terunggah. Coba lagi.');
  return { path, url: await photoUrl(path) };
+});
+
+export const uploadVideo = createServerFn({ method: 'POST' }).inputValidator((d: unknown) => z.object({ bytes: z.string().max(14_000_000), mime: z.enum(['video/mp4', 'video/webm']) }).parse(d)).handler(async ({ data }) => {
+ const owner = await deviceHash(true); if (!owner) throw new Error('Perangkat belum dikenali.');
+ const bytes = Uint8Array.from(atob(data.bytes), c => c.charCodeAt(0));
+ if (bytes.length < 16 || bytes.length > 10 * 1024 * 1024) throw new Error('Video maksimal 10 MB.');
+ const mp4 = new TextDecoder().decode(bytes.slice(4, 8)) === 'ftyp';
+ const webm = bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
+ if (!(data.mime === 'video/mp4' ? mp4 : webm)) throw new Error('Pilih video MP4 atau WebM asli.');
+ const path = `${owner}/${crypto.randomUUID()}.${data.mime === 'video/mp4' ? 'mp4' : 'webm'}`;
+ const { supabaseAdmin } = await import('../integrations/supabase/client.server');
+ const { error } = await supabaseAdmin.storage.from('message-videos').upload(path, bytes, { contentType: data.mime });
+ if (error) throw new Error('Video belum terunggah. Coba lagi.');
+ return { path, url: await photoUrl(path, 'message-videos') };
 });

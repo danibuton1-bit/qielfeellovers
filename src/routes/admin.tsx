@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { adminStatus, adminLogin, adminLogout, adminData, getAdminTemplate, saveAdminTemplate, uploadTemplateFile, deleteAdminTemplate, setTemplatePremium, addMedia, deleteMedia, createVoucher, deleteVoucher, generateTemplateAI } from '@/lib/admin.functions';
 import { templates as builtIn } from '@/lib/template-catalog';
+import { templateSettings } from '@/lib/template-options';
 import { pickMainHtml, pickThumbnail } from '@/lib/template-html';
 
 export const Route = createFileRoute('/admin')({
- head: () => ({ meta: [{ title: 'Dashboard Admin · Qielfeel lovers' }, { name: 'robots', content: 'noindex' }] }),
+ head: () => ({ meta: [{ title: 'Dashboard Admin · Qielfeel lovers' }, { name: 'robots', content: 'noindex' }, { name: 'description', content: 'Kelola template, media dan voucher Qielfeel lovers.' }, { property: 'og:title', content: 'Dashboard Admin · Qielfeel lovers' }, { property: 'og:description', content: 'Kelola template dan media Qielfeel lovers.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
  component: AdminPage,
 });
 const toB64 = async (b: Blob) => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
@@ -84,6 +85,7 @@ function Templates({ list, refresh }: { list: T[]; refresh: () => void }) {
     <label className="a-check"><input type="checkbox" checked={form.published} onChange={e => set('published', e.target.checked)} /> Tampil di beranda</label></div>
    <div className="a-ai"><label>✨ Buat template dengan AI<textarea rows={3} value={idea} onChange={e => setIdea(e.target.value)} placeholder="Contoh: template nembak gebetan tema malam bintang, surat terbuka, tombol Nggak yang kabur, hujan hati pink" /></label><button className="a-btn" disabled={busy || idea.trim().length < 5} onClick={genAI}>{busy ? 'Memproses…' : '✨ Buat dengan AI'}</button></div>
    <label>Kode HTML<textarea className="a-code" value={form.html} onChange={e => set('html', e.target.value)} spellCheck={false} /></label>
+   <TemplateSettingSummary html={form.html} />
    <div className="a-row"><button className="a-btn" disabled={busy} onClick={submit}>Simpan & terbitkan</button>
     <label className="a-btn a-ghost">Upload ZIP<input type="file" accept=".zip" hidden onChange={e => { const f = e.target.files?.[0]; if (f) zip(f); e.target.value = ''; }} /></label>
     <button className="a-btn a-ghost" onClick={() => { setForm(blank); setMsg(''); }}>Baru</button></div>
@@ -141,4 +143,10 @@ function Vouchers({ list, refresh }: { list: { id: string; code: string; percent
     <button onClick={() => del.mutate({ data: { id: v.id } })}>Hapus</button></div>; })}
   </div></div>
  </section>;
+}
+
+function TemplateSettingSummary({ html }: { html: string }) {
+ const [labels, setLabels] = useState<string[]>([]);
+ useEffect(() => { setLabels(templateSettings(html).map(f=>f.label)); }, [html]);
+ return <div className="a-note"><b>Pengaturan di halaman Buat</b><p>{labels.length ? labels.join(' · ') : 'Belum ada pengaturan khusus yang terdeteksi. Kata-kata tetap dapat diubah.'}</p><p>Foto/video, PIN kado, dan tanggal pada kode yang dikenali akan muncul otomatis. Untuk pengaturan lain, minta AI membuatnya agar dapat diedit di halaman Buat. Template lama dengan kode khusus mungkin perlu penyesuaian.</p></div>;
 }

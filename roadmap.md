@@ -1,9 +1,6 @@
-# Tahap 2 · Pesan personal
+# Perbaikan AI dan kustomisasi template admin
 
-- [ ] Simpan pesan, riwayat perangkat, foto, dan balasan secara aman di Lovable Cloud.
-- [ ] Aktifkan Buat dan formulir dengan pratinjau template asli.
-- [ ] Tautan unik, salin, berbagi WhatsApp, dan dua pilihan balasan.
-- [ ] Menu Hasil Kustomisasi Saya dan status pesan.
-- [ ] Uji aturan akses, alur pengunjung, dan tampilan ponsel.
-
-Tahap 3 (admin, HTML/ZIP, voucher dan pembayaran) tidak termasuk Tahap 2.
+- [x] Perbarui model Groq dengan cadangan untuk chat dan generator admin.
+- [x] Deteksi dan terapkan kolom khusus template (foto/video, PIN, tanggal, pengaturan bertanda).
+- [x] Simpan pengaturan pesan dan unggahan privat, gunakan di pratinjau dan tautan penerima.
+- [x] Pemeriksaan kode singkat dan simpan perubahan; tanpa pengujian browser panjang.

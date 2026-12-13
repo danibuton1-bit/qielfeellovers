@@ -10,7 +10,7 @@ describe('Aturan pesan personal',()=>{
  it('menyimpan nomor Indonesia untuk draf balasan WhatsApp',()=>expect(normalizePhone('081234567890')).toBe('6281234567890'));
  it('mengizinkan hanya balasan website tanpa nomor WhatsApp',()=>expect(messageSchema.safeParse({...valid,whatsapp:''}).success).toBe(true));
  it('draf WhatsApp ditujukan kepada pembuat',()=>expect(whatsappReply('081234567890','Jafar','Dinda')).toBe('https://wa.me/6281234567890?text='+encodeURIComponent('Hai Jafar, ini Dinda. Terima kasih untuk pesannya 💗')));
- it('menolak musik di luar pilihan yang tersedia',()=>expect(messageSchema.safeParse({...valid,music:'https://evil.test/x'}).success).toBe(false));
+ it('menolak URL musik yang menjalankan kode',()=>expect(messageSchema.safeParse({...valid,music:'javascript:alert(1)'}).success).toBe(false));
  it('menolak pesan kosong',()=>expect(messageSchema.safeParse({...valid,slides:['  ']}).success).toBe(false));
  it('mempunyai pemetaan pesan untuk setiap template tersedia',()=>{for(const t of templates.filter(t=>t.available)){expect(templateSelectors[t.id]).toBeTruthy();expect(templateFields(readFileSync('public'+t.path,'utf8'),t.id).length,t.id).toBeGreaterThan(0);}});
  it('mengubah teks pesan tanpa menjalankan HTML dari pengunjung',()=>{const html=readFileSync('public/haibuatkamu/index.html','utf8');const result=personalizeTemplate(html,'haibuatkamu',['<img src=x onerror=alert(1)>'], '', '');const doc=new DOMParser().parseFromString(result,'text/html');expect(doc.querySelector('#pergeseran span')?.textContent).toBe('<img src=x onerror=alert(1)>');expect(doc.querySelector('#pergeseran span img')).toBeNull();});

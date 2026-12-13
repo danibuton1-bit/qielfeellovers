@@ -232,6 +232,7 @@ export type Database = {
           short_code: string | null
           slides: NonNullable<Json>
           template_id: string
+          template_options: NonNullable<Json>
           wallpaper: string
           whatsapp: string
         }
@@ -249,6 +250,7 @@ export type Database = {
           short_code?: string | null
           slides: NonNullable<Json>
           template_id: string
+          template_options?: NonNullable<Json>
           wallpaper?: string
           whatsapp?: string
         }
@@ -265,6 +267,7 @@ export type Database = {
           short_code?: string | null
           slides?: NonNullable<Json>
           template_id?: string
+          template_options?: NonNullable<Json>
           wallpaper?: string
           whatsapp?: string
         }

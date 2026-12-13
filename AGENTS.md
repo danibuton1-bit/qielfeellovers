@@ -48,3 +48,8 @@ use the editor.
 ## Admin dashboard
 - Admin auth uses ADMIN_EMAIL/ADMIN_PIN secrets plus a hashed HttpOnly session row in admin_sessions; admin tables have RLS with no policies and are only touched by server functions after requireAdmin.
 - Admin template files live in the private admin-files bucket and are served via /api/public/f/* with a CSP sandbox header so uploaded HTML runs in an opaque origin.
+
+## Template configuration and AI
+- Keep Groq calls in groq.server.ts with server-only secrets, bounded timeouts and model fallback so chat and admin generation share recovery.
+- Template settings use stable detected keys and data-qiel-* attributes; persist values in personal_messages.template_options and apply the same mapping in preview and shared messages.
+- Store uploaded setting media privately with device-hash ownership checks and sign URLs only when reading a selected message; message-videos intentionally has no browser policies.

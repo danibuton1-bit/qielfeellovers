@@ -1,3 +1,4 @@
+import { applyTemplateSettings, type TemplateOptions } from './template-options';
 // Only message nodes are editable; controls, original scripts and attribution remain intact.
 const scrollStory = '#pergeseran p span';
 const letter = '#kalimat, #kalimatb, #kalimatbb, #kalimatb2, #kalimatc, #kalimatd, #kalimat2, #kalimatb2, #kalimatc2, #kalimat3, #kalimatb3, #kalimatc3';
@@ -21,7 +22,7 @@ const variablePattern = /\b(kata\d+|pesan\d+|katangetik\d*|katamuncul|akhirkata\
 function scriptFields(doc: Document) { return Array.from(doc.querySelectorAll('script:not([src])')).flatMap(script => Array.from((script.textContent ?? '').matchAll(variablePattern)).filter(match => match[3]?.trim()).map(match => ({ script, match }))); }
 function plainText(html: string) { const doc = new DOMParser().parseFromString(html.replace(/<br\s*\/?\s*>/gi,'\n'), 'text/html'); return doc.body.textContent?.trim() ?? ''; }
 export function templateFields(html: string, id: string) { const doc = new DOMParser().parseFromString(html, 'text/html'); return [...editableNodes(doc, id).map(n => n.textContent?.trim() ?? ''), ...scriptFields(doc).map(f => plainText(f.match[3] ?? ''))].slice(0,30); }
-export function personalizeTemplate(html: string, id: string, slides: string[], wallpaper: string, music: string, basePath = '/') {
+export function personalizeTemplate(html: string, id: string, slides: string[], wallpaper: string, music: string, basePath = '/', options: TemplateOptions = {}) {
  const doc = new DOMParser().parseFromString(html, 'text/html');
  editableNodes(doc, id).forEach((node, index) => {
   const text = slides[index]; if (text === undefined) return;
@@ -34,6 +35,7 @@ export function personalizeTemplate(html: string, id: string, slides: string[], 
   const name = field.match[1]; const full = field.match[0];
   if (name && full) field.script.textContent = (field.script.textContent ?? '').replace(full, `${name} = ${literal}`);
  });
+ applyTemplateSettings(doc, options);
  if (wallpaper) doc.querySelectorAll('#wallpaper, #bgbelakang img, #bodyblur img').forEach(node => node.setAttribute('src', wallpaper));
  if (music) doc.querySelectorAll('audio').forEach(node => node.setAttribute('src', music));
  // Run before original runtime: dynamically constructed Audio also uses the selected track.

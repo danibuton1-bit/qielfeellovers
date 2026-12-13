@@ -1,0 +1,1 @@
+ALTER TABLE public.personal_messages ADD COLUMN IF NOT EXISTS template_options jsonb NOT NULL DEFAULT '{}'::jsonb;

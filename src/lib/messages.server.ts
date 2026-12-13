@@ -10,10 +10,10 @@ export async function deviceHash(create = false) {
  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
 }
-export async function photoUrl(path: string) {
+export async function photoUrl(path: string, bucket = 'message-photos') {
  if (!path) return '';
  const { supabaseAdmin } = await import('../integrations/supabase/client.server');
- const { data, error } = await supabaseAdmin.storage.from('message-photos').createSignedUrl(path, 3600);
+ const { data, error } = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 3600);
  if (error) throw new Error('Foto tidak dapat dimuat. Coba lagi.');
  const publicOrigin = process.env['VITE_SUPABASE_URL'];
  const serverOrigin = process.env['SUPABASE_URL'];

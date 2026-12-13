@@ -36,10 +36,8 @@ ${pay.note ? 'Catatan admin: ' + pay.note : ''}
 ${data.premium ? `Pengguna sedang dalam alur berlangganan Premium. Total yang harus dibayar saat ini: ${rupiah(priceFor(data.voucher))}. Bimbing langkah demi langkah.` : ''}
 Jangan mengarang nomor rekening lain, jangan mengaku sudah mengonfirmasi pembayaran. Kamu juga boleh membantu menulis kata-kata romantis.`;
  try {
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'llama-3.3-70b-versatile', temperature: 0.6, max_tokens: 600, messages: [{ role: 'system', content: system }, ...data.messages] }) });
-  if (!res.ok) { console.error('groq', res.status, await res.text()); return { reply: 'Maaf, asisten sedang sibuk. Coba sebentar lagi ya 💗' }; }
-  const j = await res.json() as { choices?: { message?: { content?: string } }[] };
-  return { reply: j.choices?.[0]?.message?.content?.trim() || 'Maaf, aku belum bisa menjawab itu.' };
+  const { groqCompletion } = await import('./groq.server');
+  return { reply: await groqCompletion(key, [{ role: 'system', content: system }, ...data.messages], 1200, 0.6) };
  } catch (e) { console.error(e); return { reply: 'Maaf, asisten sedang sibuk. Coba sebentar lagi ya 💗' }; }
 });
 export const listChat = createServerFn({ method: 'GET' }).handler(async () => {

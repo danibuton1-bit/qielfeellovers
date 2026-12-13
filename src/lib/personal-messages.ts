@@ -6,10 +6,12 @@ import thousand from '../assets/feeldream/audio/thousand.mp3.asset.json';
 import yakamu from '../assets/feeldream/yakamu.mp3.asset.json';
 export const wallpapers = [{ label: 'Bawaan template', value: '' }, { label: 'Malam yang tenang', value: night.url }, { label: 'Perjalanan berdua', value: road.url }];
 export const songs = [{ label: 'Bawaan template', value: '' }, { label: 'A Thousand Years', value: thousand.url }, { label: 'Ya Kamu', value: yakamu.url }];
+export const templateOptionsSchema = z.record(z.string().regex(/^[a-zA-Z0-9_$-]{1,100}$/), z.object({ value: z.string().max(2000), path: z.string().max(240).optional() })).refine(v => Object.keys(v).length <= 60, 'Terlalu banyak pengaturan.');
 export const messageSchema = z.object({
  template_id: z.string().refine(id => templates.some(t => t.id === id && t.available) || /^admin-[a-z0-9-]{2,40}$/.test(id), 'Template belum tersedia'),
  recipient: z.string().trim().min(1).max(60), sender: z.string().trim().min(1).max(60),
- slides: z.array(z.string().trim().min(1).max(2000)).min(1).max(30),
+ slides: z.array(z.string().trim().min(1).max(2000)).max(30),
+ template_options: templateOptionsSchema.default({}),
  wallpaper: z.string().max(500).refine(mediaUrl, 'Wallpaper tidak valid'),
  music: z.string().max(500).refine(mediaUrl, 'Musik tidak valid'),
  music_path: z.string().max(200).default(''),
