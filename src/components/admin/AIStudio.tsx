@@ -6,7 +6,7 @@ import type {StudioMessage} from '../../lib/ai-studio';
 export function AIStudio(){
  const [id,setId]=useState('');const qc=useQueryClient();
  const drafts=useQuery({queryKey:['ai-drafts'],queryFn:useServerFn(listAIStudioDrafts)});
- const create=useMutation({mutationFn:useServerFn(createAIStudioDraft),onSuccess:r=>{setId(r.id);void qc.invalidateQueries({queryKey:['ai-drafts']});}});
+ const create=useMutation({mutationFn:useServerFn(createAIStudioDraft),onSuccess:(r:{id:string})=>{setId(r.id);void qc.invalidateQueries({queryKey:['ai-drafts']});}});
  return <section><div className="a-studio-heading"><div><span className="q-eyebrow">DARI IDE MENJADI CERITA</span><h2>Studio AI Template</h2><p>Ngobrol, buat, revisi, lalu terbitkan saat kamu sudah puas.</p></div><button className="a-btn" disabled={create.isPending} onClick={()=>create.mutate({})}>＋ Draf baru</button></div>
  <label>Pilih draf tersimpan<select value={id} onChange={e=>setId(e.target.value)}><option value="">Pilih draf atau buat yang baru</option>{drafts.data?.map(d=><option key={d.id} value={d.id}>{d.title}</option>)}</select></label>
  {(drafts.error||create.error)&&<p role="alert" className="a-err">{drafts.error?.message||create.error?.message}</p>}
@@ -18,7 +18,7 @@ function StudioDraft({id}:{id:string}){
  const [prompt,setPrompt]=useState('');const [mode,setMode]=useState<'chat'|'build'>('build');const [mobile,setMobile]=useState(true);const [code,setCode]=useState(false);
  const [title,setTitle]=useState('');const [slug,setSlug]=useState('');const [category,setCategory]=useState('Cinta');const [premium,setPremium]=useState(false);const [published,setPublished]=useState('');
  const revise=useMutation({mutationFn:useServerFn(reviseAIStudio),onSuccess:()=>{setPrompt('');setPublished('');void qc.invalidateQueries({queryKey:['ai-draft',id]});void qc.invalidateQueries({queryKey:['ai-drafts']});}});
- const publish=useMutation({mutationFn:useServerFn(publishAIStudio),onSuccess:r=>{setPublished('Template diterbitkan ✓ Kamu bisa melihatnya di beranda.');setSlug(r.slug);void qc.invalidateQueries({queryKey:['admin-data']});void qc.invalidateQueries({queryKey:['catalog-extras']});void qc.invalidateQueries({queryKey:['ai-draft',id]});}});
+ const publish=useMutation({mutationFn:useServerFn(publishAIStudio),onSuccess:(r:{id:string;slug:string})=>{setPublished('Template diterbitkan ✓ Kamu bisa melihatnya di beranda.');setSlug(r.slug);void qc.invalidateQueries({queryKey:['admin-data']});void qc.invalidateQueries({queryKey:['catalog-extras']});void qc.invalidateQueries({queryKey:['ai-draft',id]});}});
  if(draft.isPending)return <p role="status">Memuat draf…</p>;
  if(draft.error || !draft.data)return <p role="alert" className="a-err">{draft.error?.message||'Draf tidak ditemukan.'}</p>;
  const data=draft.data;const busy=revise.isPending||publish.isPending;
