@@ -1,0 +1,1 @@
+CREATE INDEX ai_template_drafts_template_id_idx ON public.ai_template_drafts(template_id);

@@ -1,3 +1,4 @@
+import { getHomeAnimation } from '../lib/ai-studio.functions';
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -32,9 +33,10 @@ function Index() {
   useEffect(() => { if (voucher && /^[A-Z0-9-]{3,30}$/i.test(voucher)) openChat({ tab: "ai", premium: true, voucher: voucher.toUpperCase() }); }, [voucher]);
   const shown = filterTemplates(q, category);
   const extras = useQuery({ queryKey: ["catalog-extras"], queryFn: useServerFn(publicCatalogExtras) });
+  const animation = useQuery({queryKey:["home-animation"],queryFn:useServerFn(getHomeAnimation),staleTime:30000});
   const premium = new Set(extras.data?.premiumIds ?? []);
   const custom = (extras.data?.templates ?? []).filter(t => (category === "Semua" || t.category === category) && t.title.toLowerCase().includes(q.toLowerCase()));
-  return <div className="q-site">
+  return <div className="q-site" data-home-animation={animation.data?.enabled ? animation.data.style : "none"}>
     <header className="q-header">
       <Link to="/" className="q-brand" aria-label="Qielfeel lovers, beranda">
         <img src={logo.url} width={48} height={48} alt="Logo hati kristal Qielfeel lovers" fetchPriority="high" />
@@ -45,8 +47,8 @@ function Index() {
       {menu && <nav className="q-mobile-nav" aria-label="Menu ponsel"><a href="#template" onClick={() => setMenu(false)}>Pilih template</a><Link to="/riwayat">📁 Hasil Kustomisasi Saya</Link><button onClick={() => { setHelp(true); setMenu(false); }}>Cara menggunakan</button></nav>}
     </header>
     <main className="q-main">
-      <section className="q-welcome">
-        <div className="q-welcome-copy"><span className="q-eyebrow"><span /> RUANG KECIL UNTUK RASA YANG BESAR</span><h1>Selamat datang di<br /><span>Qielfeel lovers.</span> <Heart className="q-heading-heart" size={32} /></h1><p>Bangun, senyum, lalu kirimkan sedikit rasa sayangmu hari ini.<br className="q-desktop-break" /> Karena hal sederhana bisa jadi kenangan paling berharga.</p><a href="#template" className="q-primary">Temukan template favoritmu <ArrowDown size={17} /></a><div className="q-welcome-foot"><span><Check size={14} /> Tanpa perlu menulis kode</span><span><Music2 size={14} /> Animasi & musik</span></div></div>
+      <section className="q-welcome"><div className="q-floating-hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
+        <div className="q-welcome-copy"><span className="q-eyebrow"><span /> RUANG KECIL UNTUK RASA YANG BESAR</span><h1>Selamat datang di<br /><span className="q-animated-title">Qielfeel lovers.</span> <Heart className="q-heading-heart" size={32} /></h1><p>Bangun, senyum, lalu kirimkan sedikit rasa sayangmu hari ini.<br className="q-desktop-break" /> Karena hal sederhana bisa jadi kenangan paling berharga.</p><a href="#template" className="q-primary">Temukan template favoritmu <ArrowDown size={17} /></a><div className="q-welcome-foot"><span><Check size={14} /> Tanpa perlu menulis kode</span><span><Music2 size={14} /> Animasi & musik</span></div></div>
         <div className="q-welcome-art" aria-hidden="true"><span className="q-art-star q-star-one">✧</span><span className="q-art-star q-star-two">✦</span><div className="q-logo-orbit"><img src={logo.url} alt="" width={240} height={240} /></div><span className="q-art-label"><Heart size={13} /> sedikit rasa, sejuta cerita</span></div>
       </section>
       <section id="template" className="q-catalog">

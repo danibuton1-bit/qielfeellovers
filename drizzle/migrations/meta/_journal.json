@@ -36,6 +36,20 @@
       "when": 1797168238980,
       "tag": "0004_message_template_options",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797218791109,
+      "tag": "0005_ai_studio_and_home_animation",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797218810046,
+      "tag": "0006_index_ai_draft_template",
+      "breakpoints": true
     }
   ]
 }

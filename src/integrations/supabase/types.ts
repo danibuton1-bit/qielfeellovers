@@ -67,6 +67,42 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_template_drafts: {
+        Row: {
+          html: string
+          id: string
+          messages: NonNullable<Json>
+          template_id: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          html?: string
+          id?: string
+          messages?: NonNullable<Json>
+          template_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          html?: string
+          id?: string
+          messages?: NonNullable<Json>
+          template_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_template_drafts_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "admin_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           avatar: string
@@ -289,6 +325,25 @@ export type Database = {
           email?: string
           granted_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      site_animation_settings: {
+        Row: {
+          enabled: boolean
+          id: number
+          style: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          id?: number
+          style?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: number
+          style?: string
         }
         Relationships: []
       }

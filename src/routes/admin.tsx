@@ -1,8 +1,10 @@
+import { AIStudio } from '../components/admin/AIStudio';
+import { HomeAnimationSettings } from '../components/admin/HomeAnimationSettings';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { adminStatus, adminLogin, adminLogout, adminData, getAdminTemplate, saveAdminTemplate, uploadTemplateFile, deleteAdminTemplate, setTemplatePremium, addMedia, deleteMedia, createVoucher, deleteVoucher, generateTemplateAI } from '@/lib/admin.functions';
+import { adminStatus, adminLogin, adminLogout, adminData, getAdminTemplate, saveAdminTemplate, uploadTemplateFile, deleteAdminTemplate, setTemplatePremium, addMedia, deleteMedia, createVoucher, deleteVoucher } from '@/lib/admin.functions';
 import { templates as builtIn } from '@/lib/template-catalog';
 import { templateSettings } from '@/lib/template-options';
 import { pickMainHtml, pickThumbnail } from '@/lib/template-html';
@@ -32,7 +34,7 @@ function Login() {
   <Link to="/" className="a-link">← Kembali ke beranda</Link>
  </form></main>;
 }
-type Tab = 'template' | 'bawaan' | 'media' | 'voucher';
+type Tab = 'template' | 'bawaan' | 'media' | 'voucher' | 'studio' | 'animasi';
 function Dashboard() {
  const qc = useQueryClient(); const [tab, setTab] = useState<Tab>('template');
  const data = useQuery({ queryKey: ['admin-data'], queryFn: useServerFn(adminData) });
@@ -40,8 +42,10 @@ function Dashboard() {
  const refresh = () => qc.invalidateQueries({ queryKey: ['admin-data'] });
  return <main className="a-wrap">
   <header className="a-head"><h1>Dashboard Admin</h1><div><Link to="/" className="a-link">Beranda</Link> <button className="a-btn a-ghost" onClick={() => logout.mutate({})}>Keluar</button></div></header>
-  <nav className="a-tabs">{([['template', 'Template Saya'], ['bawaan', 'Template Bawaan'], ['media', 'Wallpaper & Musik'], ['voucher', 'Voucher']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</nav>
+  <nav className="a-tabs">{([['studio', '✨ Studio AI'], ['animasi', 'Animasi Beranda'], ['template', 'Template Saya'], ['bawaan', 'Template Bawaan'], ['media', 'Wallpaper & Musik'], ['voucher', 'Voucher']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</nav>
   {data.isPending ? <p>Memuat…</p> : data.error ? <p className="a-err">{err(data.error)}</p> : <>
+   {tab === 'studio' && <AIStudio />}
+   {tab === 'animasi' && <HomeAnimationSettings />}
    {tab === 'template' && <Templates list={data.data.templates} refresh={refresh} />}
    {tab === 'bawaan' && <BuiltIn settings={data.data.settings} refresh={refresh} />}
    {tab === 'media' && <Media list={data.data.media} refresh={refresh} />}
@@ -58,8 +62,6 @@ function Templates({ list, refresh }: { list: T[]; refresh: () => void }) {
  const set = (k: string, v: unknown) => setForm(f => ({ ...f, [k]: v }));
  async function run(fn: () => Promise<void>) { setBusy(true); setMsg(''); try { await fn(); refresh(); } catch (e) { setMsg(err(e)); } finally { setBusy(false); } }
  const submit = () => run(async () => { const r = await save({ data: form }); setForm(f => ({ ...f, id: r.id })); setMsg('Template tersimpan ✓'); });
- const ai = useServerFn(generateTemplateAI); const [idea, setIdea] = useState('');
- const genAI = () => run(async () => { const r = await ai({ data: { prompt: idea } }); setForm(f => ({ ...f, html: r.html, title: f.title || idea.slice(0, 40), slug: f.slug || ('ai-' + Date.now().toString(36)) })); setMsg('Template AI siap ✓ Cek pratinjau lalu tekan Simpan & terbitkan.'); });
  const zip = (file: File) => run(async () => {
   const JSZip = (await import('jszip')).default; const z = await JSZip.loadAsync(file);
   const files = Object.values(z.files).filter(f => !f.dir && !f.name.startsWith('__MACOSX') && !f.name.includes('.git/') && !/(^|\/)\.DS_Store$/.test(f.name));
@@ -83,7 +85,7 @@ function Templates({ list, refresh }: { list: T[]; refresh: () => void }) {
    <div className="a-row"><label>Kategori<input value={form.category} onChange={e => set('category', e.target.value)} /></label>
     <label className="a-check"><input type="checkbox" checked={form.premium} onChange={e => set('premium', e.target.checked)} /> Premium</label>
     <label className="a-check"><input type="checkbox" checked={form.published} onChange={e => set('published', e.target.checked)} /> Tampil di beranda</label></div>
-   <div className="a-ai"><label>✨ Buat template dengan AI<textarea rows={3} value={idea} onChange={e => setIdea(e.target.value)} placeholder="Contoh: template nembak gebetan tema malam bintang, surat terbuka, tombol Nggak yang kabur, hujan hati pink" /></label><button className="a-btn" disabled={busy || idea.trim().length < 5} onClick={genAI}>{busy ? 'Memproses…' : '✨ Buat dengan AI'}</button></div>
+   <p className="a-note">Untuk membuat template sambil ngobrol dan revisi, buka tab ✨ Studio AI. Editor ini tetap untuk HTML dan ZIP.</p>
    <label>Kode HTML<textarea className="a-code" value={form.html} onChange={e => set('html', e.target.value)} spellCheck={false} /></label>
    <TemplateSettingSummary html={form.html} />
    <div className="a-row"><button className="a-btn" disabled={busy} onClick={submit}>Simpan & terbitkan</button>

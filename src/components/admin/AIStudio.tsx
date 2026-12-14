@@ -1,0 +1,33 @@
+import {useState} from 'react';
+import {useServerFn} from '@tanstack/react-start';
+import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
+import {createAIStudioDraft,getAIStudioDraft,listAIStudioDrafts,publishAIStudio,reviseAIStudio} from '../../lib/ai-studio.functions';
+import type {StudioMessage} from '../../lib/ai-studio';
+export function AIStudio(){
+ const [id,setId]=useState('');const qc=useQueryClient();
+ const drafts=useQuery({queryKey:['ai-drafts'],queryFn:useServerFn(listAIStudioDrafts)});
+ const create=useMutation({mutationFn:useServerFn(createAIStudioDraft),onSuccess:r=>{setId(r.id);void qc.invalidateQueries({queryKey:['ai-drafts']});}});
+ return <section><div className="a-studio-heading"><div><span className="q-eyebrow">DARI IDE MENJADI CERITA</span><h2>Studio AI Template</h2><p>Ngobrol, buat, revisi, lalu terbitkan saat kamu sudah puas.</p></div><button className="a-btn" disabled={create.isPending} onClick={()=>create.mutate({})}>＋ Draf baru</button></div>
+ <label>Pilih draf tersimpan<select value={id} onChange={e=>setId(e.target.value)}><option value="">Pilih draf atau buat yang baru</option>{drafts.data?.map(d=><option key={d.id} value={d.id}>{d.title}</option>)}</select></label>
+ {(drafts.error||create.error)&&<p role="alert" className="a-err">{drafts.error?.message||create.error?.message}</p>}
+ {id?<StudioDraft key={id} id={id}/>:<div className="a-studio-empty a-card"><h3>Ide kecilmu bisa jadi kejutan besar 💌</h3><p>Buat draf baru. Diskusikan ide terlebih dahulu atau langsung minta AI membuat template.</p><p>Draf tidak tampil di beranda sebelum kamu menerbitkannya.</p></div>}</section>;
+}
+function StudioDraft({id}:{id:string}){
+ const qc=useQueryClient();const get=useServerFn(getAIStudioDraft);
+ const draft=useQuery({queryKey:['ai-draft',id],queryFn:()=>get({data:{id}})});
+ const [prompt,setPrompt]=useState('');const [mode,setMode]=useState<'chat'|'build'>('build');const [mobile,setMobile]=useState(true);const [code,setCode]=useState(false);
+ const [title,setTitle]=useState('');const [slug,setSlug]=useState('');const [category,setCategory]=useState('Cinta');const [premium,setPremium]=useState(false);const [published,setPublished]=useState('');
+ const revise=useMutation({mutationFn:useServerFn(reviseAIStudio),onSuccess:()=>{setPrompt('');setPublished('');void qc.invalidateQueries({queryKey:['ai-draft',id]});void qc.invalidateQueries({queryKey:['ai-drafts']});}});
+ const publish=useMutation({mutationFn:useServerFn(publishAIStudio),onSuccess:r=>{setPublished('Template diterbitkan ✓ Kamu bisa melihatnya di beranda.');setSlug(r.slug);void qc.invalidateQueries({queryKey:['admin-data']});void qc.invalidateQueries({queryKey:['catalog-extras']});void qc.invalidateQueries({queryKey:['ai-draft',id]});}});
+ if(draft.isPending)return <p role="status">Memuat draf…</p>;
+ if(draft.error || !draft.data)return <p role="alert" className="a-err">{draft.error?.message||'Draf tidak ditemukan.'}</p>;
+ const data=draft.data;const busy=revise.isPending||publish.isPending;
+ const messages:StudioMessage[]=data.messages;
+ return <div className="a-studio-grid"><div className="a-card a-studio-chat"><div className="a-studio-bar"><h3>💬 Obrolan kreatif</h3><span>Draf privat</span></div>
+ <div className="a-studio-messages" role="log" aria-live="polite">{!messages.length&&<div className="a-studio-bubble"><b>Asisten Qielfeel</b><p>Ceritakan suasana dan fitur yang kamu inginkan. Contoh: surat cinta tema malam bintang, gembok PIN, dan tiga foto kenangan.</p></div>}{messages.map((m,i)=><div key={i} className={'a-studio-bubble '+(m.role==='user'?'a-studio-user':'')}><b>{m.role==='user'?'Kamu':'Asisten Qielfeel'}</b><p>{m.content}</p></div>)}{revise.isPending&&<p role="status">{mode==='build'?'AI sedang menyusun template…':'AI sedang membaca idemu…'}</p>}</div>
+ <form onSubmit={e=>{e.preventDefault();revise.mutate({data:{id,prompt,mode}});}}><div className="a-row"><button type="button" aria-pressed={mode==='chat'} className={'a-btn '+(mode==='chat'?'':'a-ghost')} disabled={busy} onClick={()=>setMode('chat')}>Ngobrol / review</button><button type="button" aria-pressed={mode==='build'} className={'a-btn '+(mode==='build'?'':'a-ghost')} disabled={busy} onClick={()=>setMode('build')}>Buat / revisi template</button></div><label>Pesan untuk AI<textarea rows={4} maxLength={2000} value={prompt} disabled={busy} onChange={e=>setPrompt(e.target.value)} placeholder="Tambahkan animasi amplop dan ubah warna menjadi ungu…"/></label><button className="a-btn" disabled={busy||prompt.trim().length<3}>{revise.isPending?'Memproses…':'Kirim ke AI'}</button></form>
+ {revise.error&&<p role="alert" className="a-err">{revise.error.message}</p>}<p className="a-note">Obrolan dan kode tersimpan setelah AI berhasil membalas. Revisi tidak mengubah template yang sudah terbit.</p></div>
+ <div className="a-card a-studio-result"><div className="a-studio-bar"><h3>Pratinjau template</h3><div><button className="a-btn a-ghost" aria-pressed={mobile} onClick={()=>setMobile(!mobile)}>{mobile?'Layar lebar':'Mode HP'}</button><button className="a-btn a-ghost" onClick={()=>setCode(!code)}>{code?'Lihat pratinjau':'Lihat kode'}</button></div></div>
+ {code?<textarea className="a-code" aria-label="Kode hasil AI" readOnly value={data.html}/>:data.html?<iframe title="Pratinjau Studio AI" className={'a-studio-preview '+(mobile?'a-studio-mobile':'')} sandbox="allow-scripts" srcDoc={data.html}/>:<div className="a-studio-empty"><span>✧</span><h3>Pratinjau muncul di sini</h3><p>Pilih Buat / revisi template, lalu kirim idemu.</p></div>}
+ <form className="a-studio-publish" onSubmit={e=>{e.preventDefault();publish.mutate({data:{id,title:title||data.title,slug:slug||('ai-'+id.slice(0,8)),category,premium}});}}><h3>Terbitkan setelah selesai</h3><label>Judul template<input required maxLength={80} value={title||data.title} onChange={e=>setTitle(e.target.value)}/></label><div className="a-row"><label>Alamat template<input pattern="[a-z0-9-]{2,40}" value={slug||('ai-'+id.slice(0,8))} onChange={e=>setSlug(e.target.value.toLowerCase())} disabled={!!data.template_id}/></label><label>Kategori<input required maxLength={40} value={category} onChange={e=>setCategory(e.target.value)}/></label></div><label className="a-check"><input type="checkbox" checked={premium} onChange={e=>setPremium(e.target.checked)}/> Template Premium</label><button className="a-btn" disabled={busy||!data.html}>{publish.isPending?'Menerbitkan…':data.template_id?'Terbitkan pembaruan':'🚀 Publikasikan ke halaman utama'}</button>{publish.error&&<p role="alert" className="a-err">{publish.error.message}</p>}{published&&<p role="status" className="a-note">{published}</p>}</form></div></div>;
+}
