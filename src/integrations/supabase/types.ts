@@ -333,17 +333,20 @@ export type Database = {
           enabled: boolean
           id: number
           style: string
+          theme: string
         }
         ComputedFields: never
         Insert: {
           enabled?: boolean
           id?: number
           style?: string
+          theme?: string
         }
         Update: {
           enabled?: boolean
           id?: number
           style?: string
+          theme?: string
         }
         Relationships: []
       }

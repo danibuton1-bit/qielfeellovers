@@ -49,7 +49,7 @@ export const publishAIStudio=createServerFn({method:'POST'}).inputValidator((d:u
 });
 export const getHomeAnimation=createServerFn({method:'GET'}).handler(async()=>{
  const {supabaseAdmin:db}=await import('../integrations/supabase/client.server');
- const {data,error}=await db.from('site_animation_settings').select('style,enabled').eq('id',1).maybeSingle();if(error)throw Error('Pengaturan animasi belum dapat dimuat.');return animationSchema.parse(data ?? {style:'pulse',enabled:true});
+ const {data,error}=await db.from('site_animation_settings').select('style,enabled,theme').eq('id',1).maybeSingle();if(error)throw Error('Pengaturan animasi belum dapat dimuat.');return animationSchema.parse(data ?? {style:'pulse',enabled:true,theme:'royale'});
 });
 export const saveHomeAnimation=createServerFn({method:'POST'}).inputValidator((d:unknown)=>animationSchema.parse(d)).handler(async({data})=>{
  const {requireAdmin}=await import('./admin.server');const db=await requireAdmin();const {error}=await db.from('site_animation_settings').upsert({id:1,...data});if(error)throw Error('Animasi belum tersimpan.');return {ok:true};
